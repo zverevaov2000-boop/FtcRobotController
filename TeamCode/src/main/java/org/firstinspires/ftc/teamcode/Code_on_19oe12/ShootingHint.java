@@ -1,62 +1,18 @@
 package org.firstinspires.ftc.teamcode.Code_on_19oe12;
 
-/**
- * Результат расчёта подсказки для стрельбы в улей.
- */
-public class ShootingHint {
-    public final int hiveId;
-    public final double distance;           // расстояние до идеальной точки стрельбы
-    public final double distanceToHive;     // расстояние до центра улья
-    public final double forwardBack;
-    public final double leftRight;
-    public final boolean isGood;
+/** Геометрическая подсказка; сама по себе не означает готовность к запуску. */
+public final class ShootingHint {
+    public final double distanceToHive; // горизонтальная дистанция до опорной точки
+    public final double fieldBearing;   // абсолютное направление в радианах
+    public final double headingError;   // поворот робота: + влево, - вправо
+    public final double forward, left;  // координаты цели в осях робота
 
-    public ShootingHint(int hiveId, double distance, double distanceToHive,
-                        double forwardBack, double leftRight, boolean isGood) {
-        this.hiveId = hiveId;
-        this.distance = distance;
+    ShootingHint(double distanceToHive, double fieldBearing, double headingError,
+                 double forward, double left) {
         this.distanceToHive = distanceToHive;
-        this.forwardBack = forwardBack;
-        this.leftRight = leftRight;
-        this.isGood = isGood;
-    }
-
-    /**
-     * Текстовая подсказка по движению вперёд/назад.
-     */
-    public String getForwardBackText() {
-        if (Math.abs(forwardBack) < 2.0) return "";
-        return forwardBack > 0
-                ? "Вперёд " + Math.round(Math.abs(forwardBack)) + "\""
-                : "Назад " + Math.round(Math.abs(forwardBack)) + "\"";
-    }
-
-    /**
-     * Текстовая подсказка по движению влево/вправо.
-     */
-    public String getLeftRightText() {
-        if (Math.abs(leftRight) < 2.0) return "";
-        return leftRight > 0
-                ? "Влево " + Math.round(Math.abs(leftRight)) + "\""
-                : "Вправо " + Math.round(Math.abs(leftRight)) + "\"";
-    }
-
-    /**
-     * Общий текст для телеметрии: "Вперёд 5", Влево 3"" или "Почти готово!".
-     */
-    public String getMovementText() {
-        String fb = getForwardBackText();
-        String lr = getLeftRightText();
-        if (fb.isEmpty() && lr.isEmpty()) return "Почти готово!";
-        if (fb.isEmpty()) return lr;
-        if (lr.isEmpty()) return fb;
-        return fb + ", " + lr;
-    }
-
-    /**
-     * Статус для телеметрии.
-     */
-    public String getStatusText() {
-        return isGood ? "✓ ОТЛИЧНО! Можно стрелять" : "Расстояние: " + String.format("%.1f\"", distance);
+        this.fieldBearing = fieldBearing;
+        this.headingError = headingError;
+        this.forward = forward;
+        this.left = left;
     }
 }

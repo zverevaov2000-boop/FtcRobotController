@@ -3,6 +3,10 @@ package org.firstinspires.ftc.teamcode.learningfiles;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.Code_on_19oe12.FieldState;
+import org.firstinspires.ftc.vision.apriltag.AprilTagLibrary;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
@@ -18,8 +22,14 @@ public class AprilTagDebug extends OpMode {
 
     @Override
     public void init() {
-        // Создаём процессор с явной загрузкой библиотеки тегов текущего сезона
+        // Используем ту же библиотеку меток, что и основной локатор.
+        AprilTagLibrary.Builder library = new AprilTagLibrary.Builder();
+        for (int id = FieldState.MIN_ID; id <= FieldState.MAX_ID; id++) {
+            library.addTag(id, "Tag " + id, FieldState.TAG_SIZE_INCH, DistanceUnit.INCH);
+        }
         aprilTagProcessor = new AprilTagProcessor.Builder()
+                .setTagLibrary(library.build())
+                .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
                 .setDrawAxes(true)           // рисовать оси координат на детекциях
                 .setDrawCubeProjection(true) // рисовать куб на тегах
                 .setDrawTagOutline(true)     // рисовать контур тега
@@ -56,9 +66,9 @@ public class AprilTagDebug extends OpMode {
                     telemetry.addData("=== Тег ID: %d ===", single.id);
 
                     if (single.ftcPose != null) {
-                        telemetry.addData("  X (влево/вправо)", "%.2f\"", single.ftcPose.x);
-                        telemetry.addData("  Y (вверх/вниз)", "%.2f\"", single.ftcPose.y);
-                        telemetry.addData("  Z (дистанция)", "%.2f\"", single.ftcPose.z);
+                        telemetry.addData("  X (вправо +)", "%.2f\"", single.ftcPose.x);
+                        telemetry.addData("  Y (вперёд +)", "%.2f\"", single.ftcPose.y);
+                        telemetry.addData("  Z (вверх +)", "%.2f\"", single.ftcPose.z);
                         telemetry.addData("  Yaw", "%.1f°", single.ftcPose.yaw);
                         telemetry.addData("  Pitch", "%.1f°", single.ftcPose.pitch);
                         telemetry.addData("  Roll", "%.1f°", single.ftcPose.roll);
